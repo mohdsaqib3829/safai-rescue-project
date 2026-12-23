@@ -81,9 +81,30 @@ def health():
     return {"status": "ok"}
 
 
+RATES_DATA = {
+    "Paper": 12,
+    "Cardboard": 18,
+    "Plastic": 15,
+    "Metal": 35,
+    "E-Waste": 40,
+    "Mixed": 10,
+}
+
 @app.get("/rates")
 def get_rates():
-    return {"Paper": 12, "Cardboard": 18, "Plastic": 15, "Metal": 35}
+    return RATES_DATA
+
+@app.put("/rates")
+@app.patch("/rates")
+@app.post("/rates")
+def update_rates(body: dict):
+    if "item" in body and "rate" in body:
+        RATES_DATA[body["item"]] = body["rate"]
+    else:
+        for k, v in body.items():
+            if isinstance(v, (int, float)):
+                RATES_DATA[k] = v
+    return {"status": "updated", "rates": RATES_DATA}
 
 
 @app.post("/bookings")
