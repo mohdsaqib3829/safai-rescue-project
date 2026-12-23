@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">Safai Rescue</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --secondary: #334155;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #991b1b;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Noto Sans Devanagari", Arial, sans-serif;
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 0 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .hidden { display: none; }
+    h2, h3 { margin: 0 0 8px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+    .price-preview {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: var(--primary-hover); }
+    .secondary-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--secondary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 14px;
+    }
+    .status-box.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rate-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 100px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1 class="brand" data-i18n="appName">Safai Rescue</h1>
+    <div class="lang-switch">
+      <button type="button" id="btn-en" class="lang-btn active" onclick="setLanguage('en')">English</button>
+      <button type="button" id="btn-hi" class="lang-btn" onclick="setLanguage('hi')">हिन्दी</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-book" onclick="showTab('book')" data-i18n="tabBook">Book Pickup</button>
+    <button type="button" class="tab-btn" id="tab-logs" onclick="showTab('logs')" data-i18n="tabLogs">Alert Logs</button>
+    <button type="button" class="tab-btn" id="tab-admin" onclick="showTab('admin')" data-i18n="tabAdmin">Admin Rates</button>
+  </div>
+
+  <div id="panel-book" class="card">
+    <h2 data-i18n="bookingHeading">Pickup Booking</h2>
+    <form id="bookingForm">
+      <label for="customer_name" data-i18n="nameLabel">Customer Name</label>
+      <input id="customer_name" data-i18n-placeholder="namePlaceholder" required />
+
+      <label for="user_phone" data-i18n="phoneLabel">User Phone (with country code)</label>
+      <input id="user_phone" value="918800470308" data-i18n-placeholder="phonePlaceholder" required />
+
+      <label for="item_type" data-i18n="itemLabel">Item Type</label>
+      <select id="item_type" onchange="updatePricePreview()">
+        <option value="Paper" data-i18n="itemPaper">Paper</option>
+        <option value="Plastic" data-i18n="itemPlastic">Plastic</option>
+        <option value="Metal" data-i18n="itemMetal">Metal</option>
+        <option value="E-Waste" data-i18n="itemEwaste">E-Waste</option>
+        <option value="Mixed" data-i18n="itemMixed">Mixed</option>
+      </select>
+
+      <label for="weight_kg" data-i18n="weightLabel">Weight (kg)</label>
+      <input id="weight_kg" type="number" step="0.1" min="0.1" value="10" oninput="updatePricePreview()" required />
+
+      <label for="address" data-i18n="addressLabel">Pickup Address</label>
+      <input id="address" data-i18n-placeholder="addressPlaceholder" required />
+
+      <div id="pricePreview" class="price-preview"></div>
+      <button type="submit" class="submit-btn" data-i18n="submitBtn">Book Pickup</button>
+    </form>
+    <div id="resultBox" class="status-box"></div>
+  </div>
+
+  <div id="panel-logs" class="card hidden">
+    <div class="row-head">
+      <h3 data-i18n="logsHeading">Alert Logs</h3>
+      <button type="button" class="secondary-btn" onclick="loadLogs()" data-i18n="refreshBtn">Refresh Logs</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="colId">ID</th>
+            <th data-i18n="colPhone">Phone</th>
+            <th data-i18n="colStatus">Status</th>
+            <th data-i18n="colMessage">Message</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="panel-admin" class="card hidden">
+    <h3 data-i18n="adminHeading">1-Click Rate Update</h3>
+    <div id="ratesContainer"></div>
+    <div id="adminStatus" class="status-box"></div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const STORAGE_KEY = "safai_rescue_lang";
+
+    const I18N = {
+      en: {
+        pageTitle: "Safai Rescue",
+        appName: "Safai Rescue",
+        tabBook: "Book Pickup",
+        tabLogs: "Alert Logs",
+        tabAdmin: "Admin Rates",
+        bookingHeading: "Pickup Booking",
+        nameLabel: "Customer Name",
+        namePlaceholder: "Enter full name",
+        phoneLabel: "User Phone (with country code)",
+        phonePlaceholder: "e.g. 918800470308",
+        itemLabel: "Item Type",
+        itemPaper: "Paper",
+        itemPlastic: "Plastic",
+        itemMetal: "Metal",
+        itemEwaste: "E-Waste",
+        itemMixed: "Mixed",
+        weightLabel: "Weight (kg)",
+        addressLabel: "Pickup Address",
+        addressPlaceholder: "Enter pickup address",
+        submitBtn: "Book Pickup",
+        estimatedLabel: "Estimated Price",
+        perKg: "per kg",
+        logsHeading: "Alert Logs",
+        refreshBtn: "Refresh Logs",
+        colId: "ID",
+        colPhone: "Phone",
+        colStatus: "Status",
+        colMessage: "Message",
+        adminHeading: "1-Click Rate Update",
+        saveBtn: "Save",
+        rateUpdated: "Rate updated successfully!",
+        loadingLogs: "Loading logs...",
+        noLogs: "No logs found.",
+        submitting: "Submitting booking...",
+        confirmedPrefix: "Confirmed!",
+        bookingIdLabel: "Booking ID",
+        statusLabel: "Status",
+        errorPrefix: "Error"
+      },
+      hi: {
+        pageTitle: "सफाई रेस्क्यू",
+        appName: "सफाई रेस्क्यू",
+        tabBook: "पिकअप बुक करें",
+        tabLogs: "अलर्ट लॉग्स",
+        tabAdmin: "एडमिन रेट्स",
+        bookingHeading: "पिकअप बुकिंग",
+        nameLabel: "ग्राहक का नाम",
+        namePlaceholder: "पूरा नाम दर्ज करें",
+        phoneLabel: "उपयोगकर्ता फ़ोन (देश कोड सहित)",
+        phonePlaceholder: "उदा. 918800470308",
+        itemLabel: "सामग्री का प्रकार",
+        itemPaper: "कागज़",
+        itemPlastic: "प्लास्टिक",
+        itemMetal: "धातु",
+        itemEwaste: "ई-कचरा",
+        itemMixed: "मिश्रित",
+        weightLabel: "वज़न (किग्रा)",
+        addressLabel: "पिकअप पता",
+        addressPlaceholder: "पिकअप पता दर्ज करें",
+        submitBtn: "पिकअप बुक करें",
+        estimatedLabel: "अनुमानित कीमत",
+        perKg: "प्रति किग्रा",
+        logsHeading: "अलर्ट लॉग्स",
+        refreshBtn: "लॉग्स रीफ़्रेश करें",
+        colId: "आईडी",
+        colPhone: "फ़ोन",
+        colStatus: "स्थिति",
+        colMessage: "संदेश",
+        adminHeading: "1-क्लिक रेट अपडेट",
+        saveBtn: "सेव करें",
+        rateUpdated: "रेट सफलतापूर्वक अपडेट हो गया!",
+        loadingLogs: "लॉग्स लोड हो रहे हैं...",
+        noLogs: "कोई लॉग नहीं मिला।",
+        submitting: "बुकिंग भेजी जा रही है...",
+        confirmedPrefix: "पुष्टि हो गई!",
+        bookingIdLabel: "बुकिंग आईडी",
+        statusLabel: "स्थिति",
+        errorPrefix: "त्रुटि"
+      }
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEY) || "en";
+    let ratesMap = { Paper: 12, Plastic: 15, Metal: 30, "E-Waste": 40, Mixed: 10 };
+    let latestLogs = { state: "loading", rows: [] };
+    let lastResult = null;
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function itemLabel(itemType) {
+      const map = { Paper: "itemPaper", Plastic: "itemPlastic", Metal: "itemMetal", "E-Waste": "itemEwaste", Mixed: "itemMixed" };
+      return t(map[itemType] || itemType);
+    }
+
+    function showTab(tab) {
+      ["book", "logs", "admin"].forEach((name) => {
+        document.getElementById(`panel-${name}`).classList.toggle("hidden", name !== tab);
+        document.getElementById(`tab-${name}`).classList.toggle("active", name === tab);
+      });
+      if (tab === "logs") loadLogs();
+      if (tab === "admin") renderRatesEditor();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "hi" ? "hi" : "en";
+      localStorage.setItem(STORAGE_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      document.getElementById("btn-en").classList.toggle("active", currentLang === "en");
+      document.getElementById("btn-hi").classList.toggle("active", currentLang === "hi");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+      });
+
+      updatePricePreview();
+      renderResultBox();
+      renderLogsTable();
+      renderRatesEditor();
+    }
+
+    function updatePricePreview() {
+      const item = document.getElementById("item_type").value;
+      const weight = Number(document.getElementById("weight_kg").value) || 0;
+      const rate = Number(ratesMap[item] || 0);
+      const total = (weight * rate).toFixed(2);
+      document.getElementById("pricePreview").textContent =
+        `${t("estimatedLabel")}: ₹${total} (₹${rate} ${t("perKg")})`;
+    }
+
+    function renderRatesEditor() {
+      const container = document.getElementById("ratesContainer");
+      const items = Object.keys(ratesMap);
+      container.innerHTML = items.map((item) => `
+        <div class="rate-row">
+          <strong>${itemLabel(item)}</strong>
+          <input type="number" step="0.5" min="1" id="rate-${item}" value="${ratesMap[item]}" />
+          <button type="button" class="secondary-btn" onclick="saveRate('${item}')">${t("saveBtn")}</button>
+        </div>
+      `).join("");
+    }
+
+    async function loadRates() {
+      try {
+        const res = await fetch(`${API_BASE}/rates`);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          rows.forEach((r) => { ratesMap[r.item_type] = r.rate_per_kg; });
+        }
+        updatePricePreview();
+        renderRatesEditor();
+      } catch (e) {}
+    }
+
+    async function saveRate(itemType) {
+      const val = Number(document.getElementById(`rate-${itemType}`).value);
+      const statusBox = document.getElementById("adminStatus");
+      statusBox.style.display = "block";
+      try {
+        const res = await fetch(`${API_BASE}/rates`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item_type: itemType, rate_per_kg: val })
+        });
+        if (!res.ok) throw new Error("Failed");
+        ratesMap[itemType] = val;
+        statusBox.className = "status-box";
+        statusBox.textContent = `${itemLabel(itemType)}: ₹${val} — ${t("rateUpdated")}`;
+        updatePricePreview();
+      } catch (err) {
+        statusBox.className = "status-box error";
+        statusBox.textContent = `${t("errorPrefix")}: ${err.message}`;
+      }
+    }
+
+    function renderResultBox() {
+      const box = document.getElementById("resultBox");
+      if (!lastResult) return;
+      box.style.display = "block";
+      if (lastResult.type === "loading") {
+        box.className = "status-box";
+        box.textContent = t("submitting");
+      } else if (lastResult.type === "success") {
+        box.className = "status-box";
+        box.innerHTML =
+          `<strong>${t("confirmedPrefix")}</strong> ` +
+          `${t("bookingIdLabel")}: <code>${lastResult.bookingId}</code> | ` +
+          `${t("estimatedLabel")}: <strong>₹${lastResult.price}</strong> | ` +
+          `${t("statusLabel")}: <strong>${lastResult.status}</strong>`;
+      } else {
+        box.className = "status-box error";
+        box.textContent = `${t("errorPrefix")}: ${lastResult.message}`;
+      }
+    }
+
+    function renderLogsTable() {
+      const tbody = document.getElementById("logsBody");
+      if (latestLogs.state === "loading") {
+        tbody.innerHTML = `<tr><td colspan="4">${t("loadingLogs")}</td></tr>`;
+        return;
+      }
+      if (!latestLogs.rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4">${t("noLogs")}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = latestLogs.rows.map((r) => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.phone}</td>
+          <td>${r.status}</td>
+          <td>${r.message}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      lastResult = { type: "loading" };
+      renderResultBox();
+      try {
+        const payload = {
+          customer_name: document.getElementById("customer_name").value.trim(),
+          user_phone: document.getElementById("user_phone").value.trim(),
+          item_type: document.getElementById("item_type").value,
+          weight_kg: Number(document.getElementById("weight_kg").value),
+          address: document.getElementById("address").value.trim()
+        };
+        const res = await fetch(`${API_BASE}/bookings`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Booking failed");
+        lastResult = {
+          type: "success",
+          bookingId: data.booking_id,
+          price: data.estimated_price,
+          status: data.status
+        };
+        renderResultBox();
+        loadLogs();
+      } catch (err) {
+        lastResult = { type: "error", message: err.message };
+        renderResultBox();
+      }
+    });
+
+    async function loadLogs() {
+      latestLogs = { state: "loading", rows: [] };
+      renderLogsTable();
+      try {
+        const res = await fetch(`${API_BASE}/alerts/logs?limit=20`);
+        const data = await res.json();
+        latestLogs = { state: "ready", rows: Array.isArray(data) ? data : [] };
+        renderLogsTable();
+      } catch (err) {
+        latestLogs = { state: "ready", rows: [] };
+        renderLogsTable();
+      }
+    }
+
+    setLanguage(currentLang);
+const AUTH_KEY = "safai_rescue_user";
+
+function syncAuthView() {
+  const authCard = document.getElementById("authCard");
+  const appShell = document.getElementById("appShell");
+  if (!authCard || !appShell) return;
+  const savedUser = localStorage.getItem(AUTH_KEY);
+  authCard.classList.toggle("hidden", Boolean(savedUser));
+  appShell.classList.toggle("hidden", !savedUser);
+}
+
+const authForm = document.getElementById("authForm");
+if (authForm) {
+  authForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const user = document.getElementById("authEmail").value.trim();
+    if (!user) return;
+    localStorage.setItem(AUTH_KEY, user);
+    syncAuthView();
+  });
+}
+
+function logoutUser() {
+  localStorage.removeItem(AUTH_KEY);
+  syncAuthView();
+}
+
+syncAuthView();
+    loadRates();
+    loadLogs();
+  </script>
+</body>
+</html>
